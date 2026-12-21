@@ -170,7 +170,10 @@ class MyFetcher(fanficfare.fetchers.fetcher_requests.RequestsFetcher):
     def request(self, *args, **kargs):
         # print("Fetcher request fetcher.request(%s, %s)" % (str(args), str(kargs)))
         url = args[1]
-        if isinstance(url, str) and (url.startswith('https://www.fanfiction.net/') or url.startswith('https://archiveofourown.org/')):
+        if isinstance(url, str) and (
+                url.startswith('https://www.fanfiction.net/') or
+                url.startswith('https://archiveofourown.org/') or
+                url.startswith('https://www.royalroad.com')):
             # print("request for '" + url + "' handled by custom fetcher.")
             ret = fanficfare.fetchers.base_fetcher.FetcherResponse(
                 self.handler.web_request(args[0], args[1], kargs),
@@ -197,7 +200,7 @@ class MyFetcher(fanficfare.fetchers.fetcher_requests.RequestsFetcher):
 # This function wraps the adapter and story
 def my_get_adapter(config, url, anyurl=False):
     adapter = originalGetAdapter(config, url, anyurl)
-    if adapter.getSiteDomain() in ['www.fanfiction.net', 'archiveofourown.org']:
+    if adapter.getSiteDomain() in ['www.fanfiction.net', 'archiveofourown.org', 'www.royalroad.com']:
         print("Site is " + adapter.getSiteDomain() + ", injecting custom fetcher.")
         config.fetcher = MyFetcher(config.getConfig, config.getConfigList)
     if get_handler():
