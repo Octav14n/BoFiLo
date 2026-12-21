@@ -7,7 +7,7 @@ import java.util.Properties
 plugins {
     id("com.android.application")
     id("com.google.devtools.ksp") version "2.3.6"
-    id("com.chaquo.python") version "17.0.0"
+    id("com.chaquo.python") version "17.2.0"
 }
 
 val gVersionPropsFile = file("version.properties")
@@ -51,6 +51,7 @@ base {
 configure<ApplicationExtension> {
     namespace = "eu.schnuff.bofilo"
     compileSdk = 37
+    compileSdkMinor = 2
 
     defaultConfig {
         applicationId = "eu.schnuff.bofilo"
@@ -144,7 +145,7 @@ kotlin {
 
 chaquopy {
     defaultConfig {
-        version = "3.12"
+        version = "3.13"
         if (file("../venv/bin/python").isFile) {
             buildPython = listOf("../venv/bin/python")
         }
