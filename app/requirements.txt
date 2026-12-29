@@ -1,4 +1,1 @@
-#--extra-index-url https://test.pypi.org/simple/
-file:./src/main/python/apsw/
-FanFicFare==4.63.0
-Pillow
+FanFicFare==4.63.4

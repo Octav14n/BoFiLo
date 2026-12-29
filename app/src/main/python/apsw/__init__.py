@@ -1,2 +1,0 @@
-class VFS:
-    pass

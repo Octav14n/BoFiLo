@@ -1,13 +1,20 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended"
-  ],
+  "extends": ["config:recommended", "helpers:pinGitHubActionDigests"],
+  "automerge": false,
   "packageRules": [
     {
-      "matchUpdateTypes": ["minor", "patch"],
-      "matchCurrentVersion": "!/^0/",
-      "automerge": true
+      "description": "Use TestPyPI only for the FanFicFare pin",
+      "matchManagers": ["pip_requirements"],
+      "matchPackageNames": ["/^fanficfare$/i"],
+      "registryUrls": ["https://test.pypi.org/pypi/"],
+      "ignoreUnstable": false,
+      "labels": ["FanFicFare"]
+    },
+    {
+      "matchManagers": ["gradle"],
+      "matchPackageNames": ["/^androidx\\.test/"],
+      "groupName": "AndroidX test tools"
     }
   ]
 }
