@@ -1,5 +1,16 @@
 # GitHub automation and release engineering
 
+## Active v2 workflow
+
+The Android workflow builds debug, release and instrumentation APKs for both flavors on pull requests and pushes to master. Only master pushes publish the signed universal Gecko variant and SHA256SUMS as a GitHub prerelease at the triggering SHA. Debug builds stay in Actions artifacts. Signing is isolated from Gradle and PRs. Retain the five original signing secrets listed below. The built-in GitHub token needs contents write for releases. The old TOKEN and branch writeback are unnecessary.
+
+Android code = 1000 + [GitHub run number](https://docs.github.com/en/actions/reference/workflows-and-actions/variables), name = 2.0.CODE. PRs can leave gaps. A rerun retains its code and cannot overwrite a published tag. Do not republish stale runs after newer releases. Keep the workflow identity stable. Before resetting or replacing it increase the offset above every previous release code. [Concurrency queue](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/control-workflow-concurrency) serializes master runs. Local development defaults to code 21.
+
+Use [the Gradle version catalog](https://developer.android.com/build/migrate-to-catalogs) for plugins and Android libraries. Renovate monitors Gradle, wrapper, Actions and the TestPyPI pin in app/requirements.txt. Enable the hosted Renovate app on the repository and keep master as default branch. The Python pin is preparatory until the engine is integrated. Do not publish this development shell to existing users as a usable upgrade.
+
+During RED, unit test failures are advisory. Device tests are compiled only. Before distribution remove continue-on-error, add the signed device gates and remove the preview warning only after signed upgrade acceptance. The following legacy details are historical.
+
+
 Read [revised priorities and release gates](priorities.md) first. R1, L1–L3, Q3, I0 and B4–B5 are required for the first release. I1 and A1-list are follow-ups.
 
 
@@ -68,3 +79,16 @@ No Renovate runner is declared in Actions. Verify installation, repository acces
 5. On retry compare existing tag, revision and artifact digests. Never silently replace different public bytes or reuse a published code. Keep the release ledger independent of source-file increment commits. Test failed upload, duplicate run and failed signing paths before enabling unattended publication.
 
 The replacement uses [R1](priorities.md) for FanFicFare. Confirm TestPyPI selection in bot logs and installer provenance. No scheduled GitHub Actions polling or separate stable channel is planned.
+
+## Release security checklist
+
+* Configure [GitHub environment protection](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments) for release-signing. Allow only the master branch, excluding tags. Store the five signing inputs there and remove repository-level duplicates after confirming a protected backup. Existing secret values cannot be copied out of GitHub. Re-provision from the secure originals. Verify the signing certificate before retiring any prior configuration. No manual gate is required for automatic master builds.
+* Restrict pushes to trusted maintainers. Require review of workflow and build changes where possible. Keep default token permissions read-only, enable secret scanning and push protection where available. Check other workflows before revoking the legacy TOKEN. Never use production credentials in pull-request tests. See [GitHub secure use](https://docs.github.com/en/actions/reference/security/secure-use).
+* Build receives no signing inputs. Signing runs without repository token permissions, checks package and version before decoding the key, then verifies the certificate in a separate step. Publication receives only the signed APK and checksum. The checksum detects transfer errors. It cannot establish trust in the build source. Keep all test fixtures synthetic, including logs and screenshots.
+* App backup is disabled for this scaffold. Before storing real credentials use private no-backup storage, verify device-transfer behavior and implement the protected recovery path in priorities.md. Android cleartext traffic is disabled. Enforce transport policy separately for Python and other native networking. See [Android backup behavior](https://developer.android.com/identity/data/autobackup).
+
+## Production signing rehearsal
+
+Before the first master push of the v2 workflow, set the repository Actions **variable** BOFILO_SIGN_ONLY to true. This suppresses the signed artifact upload and publication on pushes. It has no effect on the legacy workflow. Once the new workflow is on master, Actions → Android → Run workflow → master always performs a signing rehearsal regardless of that variable. Other branches cannot sign. Check the build and sign jobs, the certificate verification summary and the skipped publish job. Only synthetic tests and unprivileged build outputs belong in the build job.
+
+Remove the variable when ready to resume publication on subsequent master pushes. A rehearsal checks effective secret values, not whether GitHub resolved them from the environment or repository. It does not exercise release write permissions. A manually dispatched run must never publish.

@@ -1,5 +1,5 @@
 plugins {
-    id("com.android.application")
+    alias(libs.plugins.android.application)
 }
 
 android {
@@ -11,8 +11,9 @@ android {
         applicationId = "eu.schnuff.bofilo"
         minSdk = 26
         targetSdk = 37
-        versionCode = 21
-        versionName = "2.0.0-dev"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = providers.gradleProperty("bofiloVersionCode").orElse("21").get().toInt()
+        versionName = providers.gradleProperty("bofiloVersionCode").map { "2.0.$it" }.orElse("2.0.0-dev").get()
     }
     buildTypes {
         debug { applicationIdSuffix = ".debug" }
@@ -29,5 +30,8 @@ android {
 }
 
 dependencies {
-    testImplementation("junit:junit:4.13.2")
+    testImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(libs.androidx.test.uiautomator)
 }

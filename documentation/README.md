@@ -1,6 +1,7 @@
 # BoFiLo reimplementation plan
 
 Read [test-first development](tdd.md) before implementing any behavior.
+See [the Material You UI plan](ui.md) for screen states, accessibility and device test gates.
 Read [revised priorities and release gates](priorities.md) first. R1, L1–L3, Q3, I0 and B4–B5 are required for the first release. I1 and A1-list are follow-ups.
 
 
